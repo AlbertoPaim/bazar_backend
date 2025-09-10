@@ -34,7 +34,11 @@ export const login: RequestHandler = async (req, res) => {
       return res.status(400).json({ message: "Email ou senha inválidos" });
     }
 
-    const token = jwt.sign({ userId: userExist.id }, jwtKey, { expiresIn: "10h" })
+    const token = jwt.sign(
+      { userId: userExist.id, isAdmin: userExist.isAdmin },
+      jwtKey,
+      { expiresIn: "10h" }
+    );
 
     return res.status(200).json({ token });
 
