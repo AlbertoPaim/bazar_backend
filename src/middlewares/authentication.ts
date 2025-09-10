@@ -17,6 +17,7 @@ export const authentication: RequestHandler = async (req, res, next) => {
     if (!authorization) {
       return res.status(403).json({ message: "Acesso negado" })
     }
+
     const token = authorization.split(" ")[1]
 
     if (!token) {

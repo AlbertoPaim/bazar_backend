@@ -5,15 +5,15 @@ import bcrypt from "bcrypt";
 
 const prisma = new PrismaClient()
 
-export const createUser: RequestHandler = async (req, res) => {
-  const { email, password } = req.body
-  try {
-    const cryptedPassword = await bcrypt.hash(password, 10);
+const userSchema = z.object({
+  name: z.string().min(3, "O nome deve ter no mínimo 3 caracteres"),
+  email: z.string().email("Email inválido"),
+  password: z.string().min(4, "A senha precisa ter no mínimo 4 caracteres")
+})
 
-    const userSchema = z.object({
-      email: z.string().email(),
-      password: z.string()
-    })
+export const createUser: RequestHandler = async (req, res) => {
+  const { name, email, password } = req.body
+  try {
 
     const body = userSchema.safeParse(req.body);
 
@@ -23,24 +23,26 @@ export const createUser: RequestHandler = async (req, res) => {
 
     const userExist = await prisma.user.findUnique({ where: { email } })
 
+
     if (userExist) {
       return res.json({ message: "Usuário já existe" })
     }
 
+    const cryptedPassword = await bcrypt.hash(password, 10);
+
     const user = await prisma.user.create({
       data: {
+        name,
         email,
-        password: cryptedPassword
+        password: cryptedPassword,
+        isAdmin: false
       }
     })
 
-    if (!user) {
-      return res.status(400).json({ message: "Houve um problema ao cadastrar usuario" });
-    }
-
-    return res.status(200).json({ message: "usuario cadastrado com sucesso!", usuario: user })
+    return res.status(201).json({ message: "usuario cadastrado com sucesso!", usuario: user })
 
   } catch (error) {
+    console.log(error);
 
     return res.status(500).json({ message: "Ocorreu um erro ao processar sua solicitação" });
   }
